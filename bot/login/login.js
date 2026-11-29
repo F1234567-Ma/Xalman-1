@@ -10,7 +10,77 @@ const readline = defaultRequire("readline");
 const fs = defaultRequire("fs-extra");
 const QRCodeReader = defaultRequire("qrcode-reader");
 const Canvas = defaultRequire("canvas");
-const fca = defaultRequire("fca-nx");
+const fcaPackageName = "fca-nx";
+const fca = defaultRequire(fcaPackageName);
+
+function printBootBanner() {
+  const cfg = (global.GoatBot && global.GoatBot.config) || {};
+  const botUid = (global.GoatBot && global.GoatBot.botID) || global.botID || "-";
+  const botName = (global.GoatBot && global.GoatBot.botName) || "-";
+  const nickname = cfg.nickNameBot || "-";
+  let fcaVersion = "unknown";
+  try {
+    fcaVersion = defaultRequire(`${fcaPackageName}/package.json`).version;
+  } catch (_) {}
+  const now = new Date();
+  const bootTime = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka", hour12: false });
+  const bootDate = now.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka" });
+  const admins = Array.isArray(cfg.adminBot) && cfg.adminBot.length ? cfg.adminBot : ["-"];
+
+  const kv = (k, v) => ({ kind: "body", text: `[+] ${k.padEnd(13)}: ${v}` });
+  const cmd = (t) => ({ kind: "cmd", text: t });
+  const blank = { kind: "blank" };
+
+  const items = [
+    { kind: "head", text: "B O T   O N L I N E" },
+    { kind: "sep" },
+    cmd("root@nx:~$ system.status"),
+    kv("STATUS", "ONLINE"),
+    kv("FRAMEWORK", fcaPackageName.toUpperCase()),
+    kv("RELEASE", `v${fcaVersion}`),
+    blank,
+    cmd("root@nx:~$ bot.identity"),
+    kv("BOT NAME", botName),
+    kv("NICKNAME", nickname),
+    kv("BOT UID", botUid),
+    blank,
+    cmd("root@nx:~$ system.access"),
+    ...admins.map(uid => kv("ADMIN UID", uid)),
+    kv("BOOT TIME", bootTime),
+    kv("BOOT DATE", bootDate),
+    blank,
+    cmd("root@nx:~$ _"),
+    { kind: "head", text: "S Y S T E M   R E A D Y" }
+  ];
+
+  const widest = Math.max(...items.map(i => (i.text || "").length));
+  const inner = Math.min(Math.max(widest + 4, 44), 76);
+  const border = gradient("#f5af19", "#f12711");
+  const headColor = gradient("#FA8BFF", "#2BD2FF", "#2BFF88");
+  const bodyColor = gradient("#9F98E8", "#AFF6CF");
+  const cmdColor = gradient("#2BD2FF", "#2BFF88");
+
+  const center = (text) => {
+    const left = Math.floor((inner - text.length) / 2);
+    return "║" + " ".repeat(Math.max(left, 0)) + text + " ".repeat(Math.max(inner - left - text.length, 0)) + "║";
+  };
+
+  console.log(border("╔" + "═".repeat(inner) + "╗"));
+  for (const item of items) {
+    if (item.kind === "sep") {
+      console.log(border("╠" + "═".repeat(inner) + "╣"));
+    } else if (item.kind === "head") {
+      console.log(border("║") + headColor(center(item.text).slice(1, -1)) + border("║"));
+    } else if (item.kind === "blank") {
+      console.log(border("║" + " ".repeat(inner) + "║"));
+    } else if (item.kind === "cmd") {
+      console.log(border("║ ") + cmdColor(item.text.padEnd(inner - 2)) + border(" ║"));
+    } else {
+      console.log(border("║ ") + bodyColor(item.text.padEnd(inner - 2)) + border(" ║"));
+    }
+  }
+  console.log(border("╚" + "═".repeat(inner) + "╝"));
+}
 
 const login =
   typeof fca === "function"
@@ -308,19 +378,16 @@ function centerText(
 
 const titles = [
   [
-    "███╗   ██╗██╗  ██╗     ██████╗  ██████╗  █████╗ ████████╗",
-    "████╗  ██║╚██╗██╔╝    ██╔════╝ ██╔═══██╗██╔══██╗╚══██╔══╝",
-    "██╔██╗ ██║ ╚███╔╝     ██║  ███╗██║   ██║███████║   ██║   ",
-    "██║╚██╗██║ ██╔██╗     ██║   ██║██║   ██║██╔══██║   ██║   ",
-    "██║ ╚████║██╔╝ ██╗    ╚██████╔╝╚██████╔╝██║  ██║   ██║   ",
-    "╚═╝  ╚═══╝╚═╝  ╚═╝     ╚═════╝  ╚═════╝ ╚═╝  ╚═╝   ╚═╝   "
+    "╔════════════════════════════════════════════╗",
+    "║       G O A T - B O T - U P D A T E        ║",
+    "╚════════════════════════════════════════════╝"
   ],
   [
-    "GOAT-BOT-UPDATED-@" +
+    "GOAT-BOT-UPDATE-@" +
       currentVersion
   ],
   [
-    "GOAT-BOT-UPDATED"
+    "GOAT-BOT-UPDATE"
   ]
 ];
 
@@ -927,7 +994,7 @@ function detectAndParseAccount(
 
   return null;
 }
-
+//created by XALMAN 
 async function getAppStateFromFile(
   filePath
 ) {
@@ -1187,8 +1254,6 @@ async function getAppStateToLogin(
         filePath
       );
 
-
-
     if (
       failedAccounts.has(
         fileName
@@ -1393,8 +1458,6 @@ function stopListening(
               done();
             }
           );
-
-
 
           setTimeout(
             done,
@@ -1622,8 +1685,6 @@ function markAccountSuccess(
       accountFile
     );
 
-
-
   failedAccounts.clear();
 
   failedAccounts.delete(
@@ -1655,8 +1716,6 @@ function getNextAccountFile(
               ""
           );
 
-
-
   const candidates =
     files.filter(file => {
       const name =
@@ -1677,8 +1736,6 @@ function getNextAccountFile(
   ) {
     return candidates[0];
   }
-
-
 
   return null;
 }
@@ -1709,8 +1766,6 @@ async function switchToNextAccount(
             )
           : null;
 
-
-
     if (failedName) {
       markAccountFailed(
         failedName
@@ -1721,8 +1776,6 @@ async function switchToNextAccount(
       getNextAccountFile(
         failedFile
       );
-
-
 
     if (!nextFile) {
       log.error(
@@ -1739,8 +1792,6 @@ async function switchToNextAccount(
         }`
       );
 
-
-
       if (
         facebookAccount.email &&
         facebookAccount.password
@@ -1749,8 +1800,6 @@ async function switchToNextAccount(
           "LOGIN",
           "Trying email/password as final fallback..."
         );
-
-
 
         failedAccounts.clear();
 
@@ -1780,8 +1829,6 @@ async function switchToNextAccount(
       `Automatically switching to ${nextName}...`
     );
 
-
-
     try {
       if (
         global.GoatBot.Listening
@@ -1798,8 +1845,6 @@ async function switchToNextAccount(
     global.GoatBot.Listening =
       null;
 
-
-
     global.GoatBot.fcaApi =
       null;
 
@@ -1814,8 +1859,6 @@ async function switchToNextAccount(
 
     currentAccountId =
       null;
-
-
 
     await startBot(
       false,
@@ -1893,8 +1936,6 @@ async function startBot(
     process.exit(1);
   }
 
-
-
   if (
     global.GoatBot.Listening
   ) {
@@ -1941,8 +1982,6 @@ async function startBot(
       appState
     );
 
-
-
   const actualFile =
     loginWithEmail
       ? null
@@ -1977,8 +2016,6 @@ async function startBot(
       false;
   }, 1500);
 
-
-
   const sessionId =
     `${Date.now()}_${randomString(8)}`;
 
@@ -1990,7 +2027,6 @@ async function startBot(
     accountFile,
     currentSessionId
   ) {
-
 
     global.GoatBot.commands =
       new Map();
@@ -2013,20 +2049,15 @@ async function startBot(
     global.GoatBot.onReaction =
       new Map();
 
-
-
     clearInterval(
       global.intervalRestartListenMqtt
     );
 
     delete global.intervalRestartListenMqtt;
 
-
-
     if (
       facebookAccount.i_user
     ) {
-
 
       const already =
         appState.some(
@@ -2059,8 +2090,6 @@ async function startBot(
       }
     }
 
-
-
     const safeFcaOptions = Object.assign(
       {
         online: false,
@@ -2086,7 +2115,6 @@ async function startBot(
         api
       ) {
 
-
         if (error) {
           global.statusAccountBot =
             "can't login";
@@ -2110,8 +2138,6 @@ async function startBot(
             `Detected error: ${errorText || "unknown"}`
           );
 
-
-
           const expired =
             isLoginExpired(
               error
@@ -2125,8 +2151,6 @@ async function startBot(
             markAccountFailed(
               accountFile
             );
-
-
 
             if (
               reloginTimer
@@ -2155,8 +2179,6 @@ async function startBot(
             return;
           }
 
-
-
           if (
             loginWithEmail
           ) {
@@ -2169,8 +2191,6 @@ async function startBot(
 
             return;
           }
-
-
 
           if (
             accountFile
@@ -2189,8 +2209,6 @@ async function startBot(
 
             return;
           }
-
-
 
           if (
             facebookAccount.email &&
@@ -2214,8 +2232,6 @@ async function startBot(
           return;
         }
 
-
-
         if (
           global.GoatBot.loginSessionId !==
           currentSessionId
@@ -2238,8 +2254,6 @@ async function startBot(
           return;
         }
 
-
-
         global.GoatBot.fcaApi =
           api;
 
@@ -2248,8 +2262,6 @@ async function startBot(
 
         global.botID =
           global.GoatBot.botID;
-
-
 
         try {
           const accountPath =
@@ -2317,8 +2329,6 @@ async function startBot(
           );
         }
 
-
-
         markAccountSuccess(
           accountFile
         );
@@ -2353,11 +2363,13 @@ async function startBot(
           botVersion
         );
 
+        const botProfileName = await getName(
+          global.botID
+        );
+        global.GoatBot.botName = botProfileName;
         log.info(
           "BOT ID",
-          `${global.botID} - ${await getName(
-            global.botID
-          )}`
+          `${global.botID} - ${botProfileName}`
         );
 
         log.info(
@@ -2387,8 +2399,6 @@ async function startBot(
             "GOAT BOT"
         );
 
-
-
         const {
           threadModel,
           userModel,
@@ -2409,8 +2419,6 @@ async function startBot(
             createLine
           );
 
-
-
         await require(
           "../custom.js"
         )({
@@ -2425,8 +2433,6 @@ async function startBot(
           globalData,
           getText
         });
-
-
 
         await require(
           process.env.NODE_ENV ===
@@ -2446,8 +2452,6 @@ async function startBot(
           createLine
         );
 
-
-
         const handlerAction =
           require(
             "../handler/handlerAction.js"
@@ -2463,13 +2467,10 @@ async function startBot(
             globalData
           );
 
-
-
         async function callBackListen(
           error,
           event
         ) {
-
 
           if (
             global.GoatBot.loginSessionId !==
@@ -2477,8 +2478,6 @@ async function startBot(
           ) {
             return;
           }
-
-
 
           if (error) {
             global.responseUptimeCurrent =
@@ -2497,9 +2496,6 @@ async function startBot(
               `Error: ${errorText || String(error)}`
             );
 
-           //create by xalman 
-            
-
             if (
               isLoginExpired(
                 error
@@ -2512,8 +2508,6 @@ async function startBot(
                   "current account"
                 }`
               );
-
-
 
               if (
                 accountFile &&
@@ -2554,8 +2548,6 @@ async function startBot(
                 return;
               }
 
-
-
               if (
                 loginWithEmail
               ) {
@@ -2569,8 +2561,6 @@ async function startBot(
                 return;
               }
             }
-
-
 
             if (
               error?.error ===
@@ -2619,8 +2609,6 @@ async function startBot(
               return;
             }
 
-
-
             if (
               isConnectionClosed(
                 error
@@ -2633,8 +2621,6 @@ async function startBot(
 
               return;
             }
-
-
 
             await handlerWhenListenHasError(
               {
@@ -2653,8 +2639,6 @@ async function startBot(
 
             return;
           }
-
-
 
           global.responseUptimeCurrent =
             global.responseUptimeSuccess;
@@ -2716,8 +2700,6 @@ async function startBot(
             }
           }
 
-
-
           if (
             global.GoatBot.config
               .whiteListMode
@@ -2735,8 +2717,6 @@ async function startBot(
             return;
           }
 
-
-
           if (
             global.GoatBot.config
               .whiteListModeThread
@@ -2753,8 +2733,6 @@ async function startBot(
           ) {
             return;
           }
-
-
 
           if (
             event.messageID &&
@@ -2791,8 +2769,6 @@ async function startBot(
             }
           }
 
-
-
           try {
             handlerAction(
               event
@@ -2804,8 +2780,6 @@ async function startBot(
             );
           }
         }
-
-
 
         function createCallBackListen(
           key
@@ -2824,7 +2798,6 @@ async function startBot(
             error,
             event
           ) {
-
 
             if (
               global.GoatBot.loginSessionId !==
@@ -2859,17 +2832,11 @@ async function startBot(
           };
         }
 
-
-
         try {
           await stopListening();
 
-
-
           global.GoatBot.Listening =
             null;
-
-
 
           if (
             global.GoatBot.loginSessionId !==
@@ -2886,12 +2853,7 @@ async function startBot(
           global.GoatBot.callBackListen =
             callBackListen;
 
-          log.info(
-            "LOGIN FACEBOOK",
-            "MQTT listener started successfully."
-          );
-
-
+          printBootBanner();
 
           require(
             "../autoUptime.js"
@@ -2902,8 +2864,6 @@ async function startBot(
             "LISTEN_MQTT",
             `Failed to start MQTT listener: ${err.message}`
           );
-
-
 
           if (
             isLoginExpired(
@@ -2941,8 +2901,6 @@ async function startBot(
 
   );
 
-
-
   global.GoatBot.currentAccountFile =
     actualFile;
 
@@ -2966,8 +2924,6 @@ global.GoatBot.reLoginBot =
 
       return;
     }
-
-
 
     failedAccounts.clear();
 
@@ -3013,8 +2969,6 @@ global.GoatBot.switchAccount =
         `${fileName} does not exist`
       );
     }
-
-
 
     failedAccounts.clear();
 
